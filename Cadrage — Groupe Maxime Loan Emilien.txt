@@ -1,0 +1,27 @@
+Cadrage — Groupe Nous
+
+Sujet : Banque & relation client — Routage automatique de requêtes clients par intention (intent classification)
+
+Un assistant qui lit une requête client en langage naturel ("I am still waiting on my card?") et la route automatiquement vers la bonne catégorie de traitement, parmi 77 intentions bancaires fines (carte perdue, virement en attente, frais contestés, etc.), pour accélérer le triage du service client.
+
+Modèle : Fine-tuning LoRA sur encoder texte
+
+DistilBERT-base (encoder pré-entraîné) + adaptateurs LoRA (r=8, ciblant q_lin/v_lin) sur une tête de classification à 77 sorties. On entraîne une fraction minime des paramètres, comparé à un full fine-tuning — cohérent avec le budget GPU serré (T4) et le volume de données disponible.
+
+Données : mteb/banking77 (Hugging Face) — 13 083 requêtes clients réelles en anglais, annotées avec 77 intentions bancaires fines. Split officiel train/test conservé intact pour l'évaluation finale ; validation découpée nous-mêmes à partir du train (stratifiée par label).
+
+Qui fait quoi :
+Emilien — Cœur du modèle + service
+Finaliser le notebook LoRA : entraînement, courbes, évaluation finale sur le test set, matrice de confusion
+Écrire app.py (FastAPI) : lifespan pour charger le modèle une fois au démarrage, schémas Pydantic (entrée/sortie), endpoints POST /predict
+Sauvegarder l'adaptateur LoRA et vérifier que le rechargement (PeftModel.from_pretrained) fonctionne bien dans le service
+
+Loan — Intégration, tests, résultats
+Tester l'API : requêtes valides et invalides (vérifier que le 422 fonctionne bien sur un payload malformé, comme vu au slide 11 du J4), mesurer le temps de réponse
+Baselines et interprétation : classe majoritaire, TF-IDF+LogReg (déjà dans le notebook), comparer avec le modèle final et écrire l'interprétation des résultats (quelles intentions se confondent, pourquoi)
+Aider Emilien sur les bouts techniques ponctuels (bon point d'apprentissage en binôme)
+
+Maxime — Narration, README, soutenance
+Rédiger le README : c'est explicitement noté dans le barème ("le README raconte les décisions") — pourquoi LoRA plutôt que full fine-tuning, pourquoi DistilBERT, pourquoi ce découpage train/val/test
+Préparer la soutenance : rassembler les résultats (tableau baselines vs modèle final, courbes) en slides clairs
+Documenter la distribution des classes et le choix du F1 macro (déjà dans le notebook, à vulgariser)

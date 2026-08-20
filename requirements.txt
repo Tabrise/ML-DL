@@ -1,0 +1,24 @@
+# Projet MLDL M2 — Banque & relation client (Banking77 + LoRA)
+# Installation :  pip install -r requirements.txt
+
+# --- Entrainement (notebook) ---
+torch
+transformers
+datasets
+peft
+accelerate
+scikit-learn
+pandas
+numpy
+matplotlib
+
+# --- Service API ---
+fastapi
+uvicorn[standard]
+pydantic
+httpx
+
+# Note : ne PAS installer torchao — la version fournie par defaut sur Colab
+# (0.10.0) est incompatible avec les versions recentes de peft et casse
+# get_peft_model() avec une ImportError. torchao n'est pas necessaire pour
+# du LoRA classique (pas de quantization ici).
