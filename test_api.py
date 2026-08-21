@@ -6,6 +6,7 @@ Lancer avec :  python test_api.py
 """
 
 import httpx
+import time
 
 BASE_URL = "http://127.0.0.1:8000"
 
@@ -31,6 +32,21 @@ def test_predict_valid():
         print(" ->", r.status_code, r.json())
         assert r.status_code == 200
     print()
+    
+    
+def test_response_time():
+    print("== Temps de réponse ==")
+    examples = [
+        "I am still waiting on my card?",
+        "My card got declined at the store, what happened?",
+        "How do I top up my card with a bank transfer?",
+    ]
+    for text in examples:
+        start = time.time()
+        r = httpx.post(f"{BASE_URL}/predict", json={"text": text})
+        elapsed = time.time() - start
+        print(f"'{text}' -> {elapsed:.3f}s")
+        assert r.status_code == 200
 
 
 def test_predict_invalid():
@@ -54,6 +70,7 @@ def test_predict_wrong_type():
 if __name__ == "__main__":
     test_root()
     test_predict_valid()
+    test_response_time()
     test_predict_invalid()
     test_predict_wrong_type()
     print("Tous les tests sont passes.")
